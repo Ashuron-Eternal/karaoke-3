@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Karaoke</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap');
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ff9fc3;
+  font-family: 'Baloo 2', 'Arial Black', sans-serif;
+  overflow: hidden;
+  cursor: pointer; /* shows user can click */
+}
+
+#lyrics {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: calc(4rem + 1vw);
+  color: #ff9fc3;
+  -webkit-text-stroke: 1px white;
+  text-shadow: 0 0 25px #ff7eb9;
+  opacity: 0;
+  transition: all 0.8s ease;
+  white-space: pre-wrap;
+  width: 80%;
+}
+
+#lyrics.show {
+  opacity: 1;
+  animation: glow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { text-shadow: 0 0 20px #ff7eb9, 0 0 30px #ff9fc3; }
+  to   { text-shadow: 0 0 40px #ff7eb9, 0 0 60px #ff9fc3; }
+}
+
+audio { display: none; } /* hide audio */
+</style>
+</head>
+<body>
+
+<audio id="audio" controls>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<div id="lyrics">Click anywhere to start!</div>
+
+<script>
+document.body.addEventListener('click', startKaraoke, { once: true });
+
+function startKaraoke() {
+  const audio = document.getElementById('audio');
+  const lyricsEl = document.getElementById('lyrics');
+
+  // Play audio safely
+  audio.play().catch(err => {
+    alert("Autoplay blocked! Click the page to start the song.");
+    return;
+  });
+
+  const lines = [
+    { t: 0, text: "WHY I'M IN LOVE NOW?" },
+    { t: 2, text: "IDK >_<" },
+    { t: 3, text: "how can i live forever?" },
+    { t: 5.5, text: "I Don't Know!" },
+    { t: 6.3, text: "where can i find the heaven?" },
+    { t: 8.3, text: "I Don't Know!" },
+    { t: 9.5, text: "what is going to happen?" },
+    { t: 12, text: "I Don't Know!" },
+    { t: 13, text: "WHY I'M IN LOVE NOW?" },
+    { t: 15.4, text: "IDK >_<" }
+  ];
+
+  let currentIndex = -1;
+
+  audio.addEventListener('timeupdate', () => {
+    const time = audio.currentTime;
+    let idx = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (time >= lines[i].t) idx = i;
+    }
+
+    if (idx !== currentIndex && idx >= 0) {
+      currentIndex = idx;
+      lyricsEl.classList.remove('show');
+      setTimeout(() => {
+        lyricsEl.textContent = lines[idx].text;
+        lyricsEl.classList.add('show');
+      }, 300);
+    }
+  });
+
+  // Optional: remove "Click anywhere" text immediately
+  lyricsEl.textContent = "";
+}
+</script>
+
+</body>
+</html>
